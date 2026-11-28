@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0B0D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sam House Construction</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-cinema: #0A0B0D;
+      --bg-card: #121418;
+      --bg-surface: #1A1D24;
+      --border-hairline: #242832;
+      --ink-primary: #F3F4F6;
+      --ink-muted: #9CA3AF;
+      --accent-gold: #0D9488;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cinema);
+      color: var(--ink-primary);
+      margin: 0;
+      padding-bottom: 84px;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (min-width: 768px) {
+      body { padding-bottom: 28px; }
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid #4B5563;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: #14B8A6;
+      border-color: #14B8A6;
+      transform: scale(1.1);
+    }
+    @keyframes samReveal {
+      0% { opacity: 0; transform: scale(0.86) translateY(10px); letter-spacing: 0.45em; filter: blur(6px); }
+      45% { opacity: 1; transform: scale(1.02) translateY(0); letter-spacing: 0.24em; filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); letter-spacing: 0.28em; filter: blur(0); }
+    }
+    @keyframes samLineExpand {
+      0% { width: 0; opacity: 0; }
+      50% { width: 72px; opacity: 1; }
+      100% { width: 96px; opacity: 0.85; }
+    }
+    @keyframes samSubFade {
+      0%, 30% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes samShimmer {
+      0% { background-position: -150% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .sam-title-anim {
+      animation: samReveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards, samShimmer 1.4s ease-in-out 0.25s forwards;
+      background: linear-gradient(110deg, #F3F4F6 35%, #2DD4BF 50%, #F3F4F6 65%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sam-line-anim {
+      animation: samLineExpand 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+    }
+    .sam-sub-anim {
+      animation: samSubFade 0.9s ease-out 0.25s forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-500/20 selection:text-teal-200">
+
+  <!-- Cinematic SAM Motion Intro Overlay -->
+  <div id="sam-intro-overlay" class="hidden fixed inset-0 z-[60] bg-[#0A0B0D] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div id="sam-intro-inner" class="flex flex-col items-center text-center select-none">
+      <div class="text-5xl sm:text-6xl font-bold tracking-[0.28em] sam-title-anim pl-[0.28em]">SAM</div>
+      <div class="h-[2px] bg-teal-500 rounded-full mt-3 sam-line-anim"></div>
+      <div class="text-[11px] sm:text-xs font-semibold tracking-[0.32em] text-zinc-400 uppercase mt-3 opacity-0 sam-sub-anim pl-[0.32em]">House Construction</div>
+    </div>
+  </div>
+
+  <!-- PIN Lock Overlay -->
+  <div id="pin-lock-screen" class="hidden fixed inset-0 z-50 bg-[#0A0B0D] flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#1A1D24] border border-[#2C313D] text-teal-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock" class="w-5 h-5"></i>
+      </div>
+      <h1 class="text-xl font-bold text-zinc-100">Sam House Construction</h1>
+      <p class="text-sm text-zinc-400 mt-1">Apna 4-digit PIN daalein</p>
+      <div id="pin-dots" class="flex justify-center gap-4 my-6">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <p id="pin-error" class="text-xs text-red-400 h-4 mb-2 font-medium"></p>
+      <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto" id="pin-keypad">
+        <button type="button" data-key="1" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">1</button>
+        <button type="button" data-key="2" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">2</button>
+        <button type="button" data-key="3" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">3</button>
+        <button type="button" data-key="4" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">4</button>
+        <button type="button" data-key="5" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">5</button>
+        <button type="button" data-key="6" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">6</button>
+        <button type="button" data-key="7" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">7</button>
+        <button type="button" data-key="8" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">8</button>
+        <button type="button" data-key="9" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">9</button>
+        <button type="button" data-key="clear" class="h-14 rounded-xl bg-[#1A1D24] text-xs font-semibold text-zinc-400 active:bg-[#242832]">Clear</button>
+        <button type="button" data-key="0" class="h-14 rounded-xl bg-[#121418] border border-[#242832] text-lg font-semibold text-zinc-100 active:bg-[#1E222B]">0</button>
+        <button type="button" data-key="back" class="h-14 rounded-xl bg-[#1A1D24] flex items-center justify-center text-zinc-400 active:bg-[#242832]">
+          <i data-lucide="delete" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell (hidden while locked) -->
+  <div id="app-shell" class="hidden">
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-[#0A0B0D]/90 backdrop-blur border-b border-[#1E222B]">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight">
+          SH
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="project-title-display" class="text-sm sm:text-base font-bold text-zinc-100 truncate">Sam House Construction</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-teal-500/10 text-teal-400 border border-teal-500/20">
+              Plaster Stage
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 truncate">Offline Local Khata</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-[#121418] border border-[#242832] p-1 rounded-xl" id="desktop-nav">
+        <button type="button" data-tab="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Hisab</button>
+        <button type="button" data-tab="entries" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Roznamcha</button>
+        <button type="button" data-tab="parties" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Parties</button>
+        <button type="button" data-tab="lists" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Custom Lists</button>
+        <button type="button" data-tab="safety" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Safe &amp; Share</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-test-intro-top" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#242832] bg-[#121418] text-xs font-medium text-zinc-300 hover:bg-[#1A1D24]" title="Test SAM Intro">
+          <i data-lucide="play" class="w-3.5 h-3.5 text-teal-400"></i>
+          <span class="hidden sm:inline">Test Intro</span>
+        </button>
+        <button type="button" id="btn-lock-now" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#242832] bg-[#121418] text-xs font-medium text-zinc-300 hover:bg-[#1A1D24]" title="Lock App">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-teal-400"></i>
+          <span class="hidden sm:inline">Lock</span>
+        </button>
+        <button type="button" id="btn-quick-add-top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500 active:scale-[0.98] transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Nayi Entry</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sample Data Banner -->
+  <div id="sample-banner" class="hidden max-w-5xl mx-auto px-4 pt-3">
+    <div class="bg-teal-500/10 border border-teal-500/25 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs text-teal-200">
+        <i data-lucide="info" class="w-4 h-4 text-teal-400 shrink-0"></i>
+        <span>Abhi dekhne ke liye <strong class="text-teal-100">sample entries</strong> dali hui hain. Apna asli hisab shuru karne ke liye clear karein.</span>
+      </div>
+      <button type="button" id="btn-clear-sample" class="px-2.5 py-1 rounded-lg bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500">
+        Sample Clear Karein
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- TAB 1: OVERVIEW (HISAB) -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-3.5 sm:p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <span>Kul Kharcha (Total)</span>
+            <i data-lucide="indian-rupee" class="w-4 h-4 text-teal-500"></i>
+          </div>
+          <div id="stat-total" class="text-xl sm:text-2xl font-bold text-zinc-100 mt-1.5 tabular-nums">₹0</div>
+          <div id="stat-count" class="text-[11px] text-zinc-500 mt-1">0 entries</div>
+        </div>
+
+        <div class="card p-3.5 sm:p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <span>Budget Status</span>
+            <button type="button" id="btn-edit-budget" class="text-teal-400 hover:underline text-[11px] font-semibold">Edit</button>
+          </div>
+          <div id="stat-budget-left" class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1.5 tabular-nums">₹0</div>
+          <div class="w-full bg-[#1E222B] h-1.5 rounded-full mt-2 overflow-hidden">
+            <div id="budget-bar" class="bg-teal-500 h-full rounded-full transition-all" style="width: 0%"></div>
+          </div>
+          <div id="stat-budget-sub" class="text-[11px] text-zinc-500 mt-1">Budget: ₹50,00,000</div>
+        </div>
+
+        <div class="card p-3.5 sm:p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <span>Thekedar &amp; Labour</span>
+            <i data-lucide="hard-hat" class="w-4 h-4 text-teal-400"></i>
+          </div>
+          <div id="stat-labour" class="text-xl sm:text-2xl font-bold text-zinc-100 mt-1.5 tabular-nums">₹0</div>
+          <div id="stat-labour-pct" class="text-[11px] text-zinc-500 mt-1">0% kul kharche ka</div>
+        </div>
+
+        <div class="card p-3.5 sm:p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 font-medium">
+            <span>Saman (Material)</span>
+            <i data-lucide="package" class="w-4 h-4 text-zinc-400"></i>
+          </div>
+          <div id="stat-material" class="text-xl sm:text-2xl font-bold text-zinc-100 mt-1.5 tabular-nums">₹0</div>
+          <div id="stat-material-pct" class="text-[11px] text-zinc-500 mt-1">0% kul kharche ka</div>
+        </div>
+      </div>
+
+      <!-- Stage Tracker Strip -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-100">Ghar Nirman Stages</h2>
+            <p class="text-xs text-zinc-500">Tap karke stage ka status update karein (Done / Chal Raha / Baaki)</p>
+          </div>
+          <span id="stage-progress-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 tabular-nums">0/11 Done</span>
+        </div>
+        <div id="stages-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Charts & Payment Modes -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="card p-4 lg:col-span-3">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-zinc-100">Category-wise Kharcha</h2>
+            <span class="text-[11px] text-zinc-500">Top categories</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-4 lg:col-span-2 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-zinc-100">Payment Mode Hisab</h2>
+            <span class="text-[11px] text-zinc-500">Cash vs Digital</span>
+          </div>
+          <div id="payment-mode-breakdown" class="space-y-3 flex-1"></div>
+          <div class="pt-3 mt-3 border-t border-[#242832] flex items-center justify-between text-xs">
+            <span class="text-zinc-400">Bill/Parchi Attached</span>
+            <span id="bill-count-badge" class="font-semibold text-zinc-200 tabular-nums">0 photos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Entries Preview -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-zinc-100">Haal ki Entries (Recent)</h2>
+          <button type="button" data-jump="entries" class="text-xs font-semibold text-teal-400 hover:underline">Saari Dekhein &rarr;</button>
+        </div>
+        <div id="recent-entries-list" class="divide-y divide-[#1E222B]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENTRIES (ROZNAMCHA) -->
+    <section id="tab-entries" class="tab-panel hidden space-y-4">
+      <div class="card p-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="filter-search" placeholder="Naam, saman, dukan ya note khojein..." class="w-full pl-9 pr-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500" />
+          </div>
+          <div class="flex gap-2">
+            <select id="filter-category" class="flex-1 sm:w-44 px-3 py-2 text-xs font-medium bg-[#1A1D24] border border-[#282D38] text-zinc-200 rounded-xl focus:outline-none focus:border-teal-500">
+              <option value="ALL">Saari Categories</option>
+            </select>
+            <select id="filter-mode" class="w-32 px-3 py-2 text-xs font-medium bg-[#1A1D24] border border-[#282D38] text-zinc-200 rounded-xl focus:outline-none focus:border-teal-500">
+              <option value="ALL">Sab Mode</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank">Bank</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 pt-1">
+          <div class="flex items-center gap-2">
+            <input type="date" id="filter-from" class="px-2 py-1 bg-[#1A1D24] border border-[#282D38] text-zinc-200 rounded-lg text-xs" />
+            <span>se</span>
+            <input type="date" id="filter-to" class="px-2 py-1 bg-[#1A1D24] border border-[#282D38] text-zinc-200 rounded-lg text-xs" />
+            <button type="button" id="btn-reset-filters" class="text-teal-400 font-medium hover:underline ml-1">Reset</button>
+          </div>
+          <div class="font-semibold text-zinc-100 tabular-nums">
+            Filtered Total: <span id="filtered-total">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div id="all-entries-list" class="divide-y divide-[#1E222B]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PARTIES & HEADS (THEKEDAR / SAMAN LEDGER) -->
+    <section id="tab-parties" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <h2 class="text-base font-bold text-zinc-100">Naam &amp; Kaam-wise Khata</h2>
+          <p class="text-xs text-zinc-400">Ek hi naam ya saman ki saari entries apne aap judti hain — tap karke date-wise hisab dekhein</p>
+        </div>
+        <div class="flex gap-1 bg-[#121418] border border-[#242832] p-1 rounded-xl self-start" id="party-type-filter">
+          <button type="button" data-pfilter="ALL" class="pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1E222B] text-teal-400">Sabhi</button>
+          <button type="button" data-pfilter="Labour" class="pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-400">Thekedar</button>
+          <button type="button" data-pfilter="Material" class="pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-400">Saman</button>
+          <button type="button" data-pfilter="CATEGORY" class="pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-400">Category-wise</button>
+        </div>
+      </div>
+      <div id="parties-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: CUSTOM LISTS (COPY STYLE) -->
+    <section id="tab-lists" class="tab-panel hidden space-y-4">
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-zinc-100">Aapki Custom Lists (Copy Style)</h2>
+          <p class="text-xs text-zinc-400">Jaise aap copy mein alag-alag kaam ya saman ki list banate the, yahan apni marzi ke naam se list banayein</p>
+        </div>
+        <button type="button" id="btn-new-custom-list" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500 shrink-0">
+          <i data-lucide="list-plus" class="w-4 h-4"></i>
+          <span>Nayi List Banayein</span>
+        </button>
+      </div>
+
+      <div id="custom-lists-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 5: SAFETY & SHARE -->
+    <section id="tab-safety" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Security & PIN -->
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-zinc-100">App Security &amp; PIN Lock</h3>
+              <p class="text-xs text-zinc-400">Data 100% aapke device mein encrypted hash ke saath safe rehta hai</p>
+            </div>
+          </div>
+          <div class="bg-[#1A1D24] border border-[#282D38] rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-zinc-200">4-Digit PIN Lock</div>
+              <div id="pin-status-text" class="text-[11px] text-zinc-400">Abhi band hai</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btn-set-pin" class="px-3 py-1.5 rounded-lg bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500">PIN Set Karein</button>
+              <button type="button" id="btn-remove-pin" class="hidden px-3 py-1.5 rounded-lg border border-red-500/30 text-red-400 text-xs font-semibold hover:bg-red-500/10">Hatayein</button>
+            </div>
+          </div>
+          <div class="bg-[#1A1D24] border border-[#282D38] rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-zinc-200">Site / App ka Naam</div>
+              <div class="text-[11px] text-zinc-400">Header aur WhatsApp report par dikhega</div>
+            </div>
+            <button type="button" id="btn-edit-project-name" class="px-3 py-1.5 rounded-lg border border-[#323846] bg-[#121418] text-xs font-semibold text-zinc-200 hover:bg-[#1E222B]">Badlein</button>
+          </div>
+          <div class="bg-[#1A1D24] border border-[#282D38] rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-zinc-200">SAM Motion Intro</div>
+              <div class="text-[11px] text-zinc-400">PIN unlock ke baad chalne wala animation test karein</div>
+            </div>
+            <button type="button" id="btn-test-intro-safe" class="px-3 py-1.5 rounded-lg border border-teal-500/30 bg-teal-500/10 text-xs font-semibold text-teal-300 hover:bg-teal-500/20">Test Karein</button>
+          </div>
+        </div>
+
+        <!-- Share & Export -->
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-zinc-100">Share &amp; Backup</h3>
+              <p class="text-xs text-zinc-400">Jisse chahein usse hisab ya poora backup share karein</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="btn-share-whatsapp" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>WhatsApp Summary Share</span>
+            </button>
+            <button type="button" id="btn-export-csv" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#1A1D24] border border-[#2E3440] text-zinc-100 text-xs font-semibold hover:bg-[#232730]">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-teal-400"></i>
+              <span>Excel / CSV Download</span>
+            </button>
+            <button type="button" id="btn-export-json" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#282D38] bg-[#121418] text-zinc-200 text-xs font-semibold hover:bg-[#1A1D24]">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Full Backup (Photos sahit)</span>
+            </button>
+            <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#282D38] bg-[#121418] text-zinc-200 text-xs font-semibold hover:bg-[#1A1D24] cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Backup Restore Karein</span>
+              <input type="file" id="input-import-json" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Categories Manager -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-100">Categories / Kaam ke Heads</h3>
+            <p class="text-xs text-zinc-400">Aap apni zaroorat ke hisaab se naye heads add kar sakte hain</p>
+          </div>
+          <button type="button" id="btn-add-category" class="px-3 py-1.5 rounded-lg bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500">+ Naya Head</button>
+        </div>
+        <div id="categories-pill-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0E1014]/95 backdrop-blur border-t border-[#1E222B] px-2 py-1.5 flex items-center justify-around" id="mobile-nav">
+    <button type="button" data-tab="overview" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span>Hisab</span>
+    </button>
+    <button type="button" data-tab="entries" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500">
+      <i data-lucide="book-open" class="w-5 h-5"></i>
+      <span>Entries</span>
+    </button>
+    <button type="button" data-tab="parties" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500">
+      <i data-lucide="users" class="w-5 h-5"></i>
+      <span>Parties</span>
+    </button>
+    <button type="button" data-tab="lists" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500">
+      <i data-lucide="list-checks" class="w-5 h-5"></i>
+      <span>Lists</span>
+    </button>
+    <button type="button" data-tab="safety" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500">
+      <i data-lucide="shield" class="w-5 h-5"></i>
+      <span>Safe</span>
+    </button>
+  </nav>
+
+  </div><!-- /#app-shell -->
+
+  <!-- MODAL: ADD / EDIT EXPENSE ENTRY -->
+  <div id="entry-modal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#121418] border border-[#242832] w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-[#242832] flex items-center justify-between">
+        <h2 id="entry-modal-title" class="text-base font-bold text-zinc-100">Nayi Entry Likhein</h2>
+        <button type="button" id="btn-close-entry-modal" class="p-1.5 rounded-lg text-zinc-400 hover:bg-[#1A1D24]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="entry-form" class="p-4 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="entry-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Tarikh (Date)</label>
+            <input type="date" id="entry-date" required class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 rounded-xl focus:outline-none focus:border-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Rakam (₹ Amount)</label>
+            <input type="number" id="entry-amount" min="1" step="any" required placeholder="e.g. 15000" class="w-full px-3 py-2 text-sm font-semibold bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500 tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Kisko Diye / Kya Saman Aaya (Customize Name)</label>
+          <input type="text" id="entry-party" list="party-suggestions" required placeholder="e.g. Ramesh Thekedar, UltraTech Cement, Sharma Hardware..." class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500" />
+          <datalist id="party-suggestions"></datalist>
+          <div id="quick-party-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar mt-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-zinc-300">Kaam / Category</label>
+              <button type="button" id="btn-inline-add-cat" class="text-[11px] font-semibold text-teal-400 hover:underline">+ Naya Head</button>
+            </div>
+            <select id="entry-category" class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 rounded-xl focus:outline-none focus:border-teal-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Type (Labour / Saman)</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-[#1A1D24] border border-[#282D38] p-1 rounded-xl">
+              <button type="button" data-etype="Material" class="etype-btn py-1.5 rounded-lg text-xs font-semibold transition">Saman</button>
+              <button type="button" data-etype="Labour" class="etype-btn py-1.5 rounded-lg text-xs font-semibold transition">Thekedar / Labour</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Payment Mode</label>
+          <div class="grid grid-cols-4 gap-1.5" id="payment-mode-pills">
+            <button type="button" data-pmode="Cash" class="pmode-btn py-2 rounded-xl border text-xs font-semibold transition">Cash</button>
+            <button type="button" data-pmode="UPI" class="pmode-btn py-2 rounded-xl border text-xs font-semibold transition">UPI</button>
+            <button type="button" data-pmode="Bank" class="pmode-btn py-2 rounded-xl border text-xs font-semibold transition">Bank</button>
+            <button type="button" data-pmode="Cheque" class="pmode-btn py-2 rounded-xl border text-xs font-semibold transition">Cheque</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Custom List mein jodein (Optional)</label>
+            <select id="entry-custom-list" class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 rounded-xl focus:outline-none focus:border-teal-500">
+              <option value="">Koi list nahi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Bill / Parchi Photo</label>
+            <label class="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-semibold bg-teal-500/10 text-teal-300 border border-teal-500/25 rounded-xl cursor-pointer hover:bg-teal-500/20">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span id="bill-upload-label">Photo Kheechein / Chunein</span>
+              <input type="file" id="entry-bill-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="entry-bill-preview-wrap" class="hidden relative w-28 h-28 rounded-xl overflow-hidden border border-[#282D38]">
+          <img id="entry-bill-preview" src="" alt="Bill preview" class="w-full h-full object-cover" />
+          <button type="button" id="btn-remove-bill-photo" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/80 text-white flex items-center justify-center text-xs">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Note / Quantity / Details (Optional)</label>
+          <input type="text" id="entry-note" placeholder="e.g. 50 bori @ 380, Plaster chalu hone par advance..." class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500" />
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btn-delete-entry" class="hidden px-4 py-2.5 rounded-xl border border-red-500/30 text-red-400 text-sm font-semibold hover:bg-red-500/10">Delete</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 text-zinc-950 text-sm font-bold hover:bg-teal-500">Hisab Save Karein</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM LIST CREATOR -->
+  <div id="custom-list-modal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#121418] border border-[#242832] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-[#242832] flex items-center justify-between">
+        <h3 class="text-base font-bold text-zinc-100">Nayi Custom List Banayein</h3>
+        <button type="button" id="btn-close-list-modal" class="p-1 rounded-lg text-zinc-400 hover:bg-[#1A1D24]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="custom-list-form" class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">List ka Naam (Apni marzi se likhein)</label>
+          <input type="text" id="custom-list-name" required placeholder="e.g. Plaster ka Saman, Bathroom Fitting, Ramesh Advance" class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Chhota Note (Optional)</label>
+          <input type="text" id="custom-list-desc" placeholder="e.g. Ground floor + First floor ke liye" class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 placeholder-zinc-500 rounded-xl focus:outline-none focus:border-teal-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 text-zinc-950 text-sm font-bold hover:bg-teal-500">List Banayein</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTY LEDGER DETAIL -->
+  <div id="party-detail-modal" class="modal-backdrop hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#121418] border border-[#242832] w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-[#242832] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="party-modal-name" class="text-base font-bold text-zinc-100 truncate">Party Name</h3>
+          <p id="party-modal-sub" class="text-xs text-teal-400 font-medium"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-party-quick-add" class="px-2.5 py-1.5 rounded-lg bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500">+ Nayi Entry</button>
+          <button type="button" id="btn-close-party-modal" class="p-1.5 rounded-lg text-zinc-400 hover:bg-[#1A1D24]">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="party-modal-entries" class="divide-y divide-[#1E222B] overflow-y-auto p-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+    <button type="button" id="btn-close-lightbox" class="self-end mb-2 p-2 rounded-full bg-white/10 text-white hover:bg-white/20">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <img id="lightbox-img" src="" alt="Bill Parchi" class="max-w-full max-h-[82vh] rounded-xl object-contain border border-[#242832]" />
+  </div>
+
+  <!-- MODAL: SIMPLE INPUT PROMPT -->
+  <div id="input-modal" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#121418] border border-[#242832] w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#242832] flex items-center justify-between">
+        <h3 id="input-modal-title" class="text-sm font-bold text-zinc-100">Update</h3>
+        <button type="button" id="btn-close-input-modal" class="p-1 rounded-lg text-zinc-400 hover:bg-[#1A1D24]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="input-modal-form" class="p-4 space-y-3">
+        <p id="input-modal-desc" class="text-xs text-zinc-400"></p>
+        <input type="text" id="input-modal-field" required class="w-full px-3 py-2 text-sm bg-[#1A1D24] border border-[#282D38] text-zinc-100 rounded-xl focus:outline-none focus:border-teal-500" />
+        <button type="submit" class="w-full py-2 rounded-xl bg-teal-600 text-zinc-950 text-xs font-bold hover:bg-teal-500">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-zinc-100 text-zinc-950 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Register Service Worker for Android PWA Install ---
+      try {
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+
+      // --- Constants & Defaults ---
+      const STORAGE_KEY = 'sam_house_construction_v1';
+      const LEGACY_KEY = 'gharkhata_v1_state';
+      const DEFAULT_CATEGORIES = [
+        'Thekedar / Contractor',
+        'Cement & Concrete',
+        'Sariya / Steel',
+        'Reti / Gitti / Bricks',
+        'Waterproofing',
+        'Termite Treatment',
+        'Plumber Labour',
+        'Plumber Saman',
+        'Electrician Labour',
+        'Electrician Saman',
+        'Plaster & Mistri',
+        'Tiles & Granite',
+        'Paint & Putty',
+        'Wood / Chaukhat',
+        'Transport & Majdoori',
+        'Other'
+      ];
+
+      const DEFAULT_STAGES = [
+        { id: 'st1', name: 'Neev & Foundation', status: 'done' },
+        { id: 'st2', name: 'Structure & Lintel', status: 'done' },
+        { id: 'st3', name: 'Brickwork & Chaukhat', status: 'done' },
+        { id: 'st4', name: 'Termite Treatment', status: 'done' },
+        { id: 'st5', name: 'Waterproofing', status: 'active' },
+        { id: 'st6', name: 'Plumbing & Electrical Piping', status: 'active' },
+        { id: 'st7', name: 'Plaster Work', status: 'active' },
+        { id: 'st8', name: 'Tiles & Stone', status: 'pending' },
+        { id: 'st9', name: 'Putty & Paint', status: 'pending' },
+        { id: 'st10', name: 'Electrical & Sanitary Fittings', status: 'pending' },
+        { id: 'st11', name: 'Woodwork & Gate', status: 'pending' }
+      ];
+
+      // Salted deterministic hash for PIN (never stores raw 4-digit PIN)
+      function hashPinSync(pin) {
+        const str = 'SHC_SALT_91_' + String(pin) + '_2026';
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+      }
+
+      function getSampleData() {
+        const d = (offset) => {
+          const dt = new Date();
+          dt.setDate(dt.getDate() - offset);
+          return dt.toISOString().slice(0, 10);
+        };
+        return {
+          isSample: true,
+          projectName: 'Sam House Construction',
+          budget: 5000000,
+          pinHash: '',
+          categories: [...DEFAULT_CATEGORIES],
+          stages: JSON.parse(JSON.stringify(DEFAULT_STAGES)),
+          customLists: [
+            { id: 'list_1', name: 'Plaster ka Saman', desc: 'Cement, Reti aur Chemical', createdAt: d(10) },
+            { id: 'list_2', name: 'Thekedar Advance', desc: 'Ramesh Thekedar ko diye gye paise', createdAt: d(20) }
+          ],
+          entries: [
+            { id: 'e1', date: d(1), party: 'Ramesh Thekedar', amount: 45000, category: 'Thekedar / Contractor', etype: 'Labour', mode: 'UPI', listId: 'list_2', note: 'Plaster running bill payment', billPhoto: '' },
+            { id: 'e2', date: d(2), party: 'UltraTech Cement (Gupta Traders)', amount: 38000, category: 'Cement & Concrete', etype: 'Material', mode: 'Bank', listId: 'list_1', note: '100 bori @ 380/bori', billPhoto: '' },
+            { id: 'e3', date: d(4), party: 'Dr. Fixit Waterproofing', amount: 18500, category: 'Waterproofing', etype: 'Material', mode: 'UPI', listId: '', note: 'Chhat aur bathroom waterproofing chemical', billPhoto: '' },
+            { id: 'e4', date: d(6), party: 'Raju Electrician (Saman)', amount: 22400, category: 'Electrician Saman', etype: 'Material', mode: 'Cash', listId: '', note: 'Polycab wire boxes aur conduits', billPhoto: '' },
+            { id: 'e5', date: d(9), party: 'Suresh Plumber', amount: 15000, category: 'Plumber Labour', etype: 'Labour', mode: 'UPI', listId: '', note: 'First floor bathroom piping labour', billPhoto: '' },
+            { id: 'e6', date: d(14), party: 'Termite Control Agency', amount: 12000, category: 'Termite Treatment', etype: 'Material', mode: 'Cash', listId: '', note: 'Anti-termite treatment chaukhat & floor', billPhoto: '' },
+            { id: 'e7', date: d(18), party: 'Kamdhenu Sariya (Agarwal Steels)', amount: 64000, category: 'Sariya / Steel', etype: 'Material', mode: 'Bank', listId: '', note: '10mm & 12mm Sariya', billPhoto: '' }
+          ]
+        };
+      }
+
+      // --- State Management ---
+      let state = loadState();
+      let activeTab = 'overview';
+      let currentEntryMode = 'Cash';
+      let currentEntryType = 'Material';
+      let pendingBillPhoto = '';
+      let catChartInstance = null;
+      let pinBuffer = '';
+      let inputModalCallback = null;
+      let partyFilterMode = 'ALL';
+      let activePartyModalTarget = { mode: 'party', name: '', category: '', etype: 'Material' };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.entries)) {
+              if (!Array.isArray(parsed.categories)) parsed.categories = [...DEFAULT_CATEGORIES];
+              if (!Array.isArray(parsed.stages)) parsed.stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+              if (!Array.isArray(parsed.customLists)) parsed.customLists = [];
+              if (parsed.pin && !parsed.pinHash) {
+                parsed.pinHash = hashPinSync(parsed.pin);
+                delete parsed.pin;
+              }
+              if (!parsed.projectName || parsed.projectName === 'Hamara Ghar') {
+                parsed.projectName = 'Sam House Construction';
+              }
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return getSampleData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (e) {
+          showToast('Storage full ho raha hai — purani bill photos backup karke delete karein');
+          return false;
+        }
+      }
+
+      // --- Helpers ---
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      }
+
+      function formatDateIN(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const m = parseInt(parts[1], 10) - 1;
+        return `${parts[2]} ${months[m] || parts[1]} ${parts[0]}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function safeCsvCell(val) {
+        let s = String(val || '').replace(/"/g, '""');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s}"`;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+      }
+
+      // --- PIN Lock Logic ---
+      function initPinScreen() {
+        const shell = document.getElementById('app-shell');
+        if (!state.pinHash) {
+          if (shell) shell.classList.remove('hidden');
+          return false;
+        }
+        if (shell) shell.classList.add('hidden');
+        document.getElementById('pin-lock-screen').classList.remove('hidden');
+        pinBuffer = '';
+        updatePinDots();
+        return true;
+      }
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll('#pin-dots .pin-dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < pinBuffer.length);
+        });
+      }
+
+      document.getElementById('pin-keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-key]');
+        if (!btn) return;
+        const key = btn.dataset.key;
+        document.getElementById('pin-error').textContent = '';
+        if (key === 'clear') {
+          pinBuffer = '';
+        } else if (key === 'back') {
+          pinBuffer = pinBuffer.slice(0, -1);
+        } else if (pinBuffer.length < 4) {
+          pinBuffer += key;
+        }
+        updatePinDots();
+        if (pinBuffer.length === 4) {
+          if (hashPinSync(pinBuffer) === state.pinHash) {
+            document.getElementById('pin-lock-screen').classList.add('hidden');
+            const shell = document.getElementById('app-shell');
+            if (shell) shell.classList.remove('hidden');
+            pinBuffer = '';
+            playSamIntro();
+          } else {
+            document.getElementById('pin-error').textContent = 'Galat PIN! Dobara koshish karein.';
+            pinBuffer = '';
+            setTimeout(updatePinDots, 250);
+          }
+        }
+      });
+
+      document.getElementById('btn-lock-now').addEventListener('click', () => {
+        if (state.pinHash) initPinScreen();
+      });
+
+      // --- Navigation ---
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const panel = document.getElementById('tab-' + tab);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.className = active
+            ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E222B] text-teal-400 transition'
+            : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+        });
+
+        document.querySelectorAll('.mob-nav-btn').forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.className = active
+            ? 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-teal-400'
+            : 'mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500';
+        });
+
+        renderAll();
+      }
+
+      document.getElementById('desktop-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tab]');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+      document.getElementById('mobile-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tab]');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+      });
+
+      // --- Render Functions ---
+      function renderAll() {
+        document.getElementById('project-title-display').textContent = state.projectName || 'Sam House Construction';
+        document.getElementById('sample-banner').classList.toggle('hidden', !state.isSample);
+
+        const pinText = document.getElementById('pin-status-text');
+        const removePinBtn = document.getElementById('btn-remove-pin');
+        const lockNowBtn = document.getElementById('btn-lock-now');
+        if (state.pinHash) {
+          pinText.textContent = 'Chalu hai (4-digit PIN set)';
+          removePinBtn.classList.remove('hidden');
+          lockNowBtn.classList.remove('hidden');
+          lockNowBtn.classList.add('inline-flex');
+        } else {
+          pinText.textContent = 'Abhi band hai';
+          removePinBtn.classList.add('hidden');
+          lockNowBtn.classList.add('hidden');
+          lockNowBtn.classList.remove('inline-flex');
+        }
+
+        populateCategorySelects();
+        renderOverview();
+        renderEntriesTab();
+        renderPartiesTab();
+        renderCustomListsTab();
+        renderCategoriesPills();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function populateCategorySelects() {
+        const filterSel = document.getElementById('filter-category');
+        const currentFilter = filterSel.value;
+        filterSel.innerHTML = '<option value="ALL">Saari Categories</option>' +
+          state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if ([...filterSel.options].some((o) => o.value === currentFilter)) filterSel.value = currentFilter;
+
+        const entrySel = document.getElementById('entry-category');
+        const currentEntryCat = entrySel.value;
+        entrySel.innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if ([...entrySel.options].some((o) => o.value === currentEntryCat)) entrySel.value = currentEntryCat;
+
+        const listSel = document.getElementById('entry-custom-list');
+        const currentList = listSel.value;
+        listSel.innerHTML = '<option value="">Koi list nahi</option>' +
+          state.customLists.map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join('');
+        if ([...listSel.options].some((o) => o.value === currentList)) listSel.value = currentList;
+
+        const uniqueParties = [...new Set(state.entries.map((e) => e.party).filter(Boolean))];
+        document.getElementById('party-suggestions').innerHTML = uniqueParties
+          .map((p) => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+
+      function renderOverview() {
+        const total = state.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const labour = state.entries.filter((e) => e.etype === 'Labour').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const material = total - labour;
+        const budget = Number(state.budget) || 0;
+        const left = budget - total;
+        const pct = budget > 0 ? Math.min(100, Math.round((total / budget) * 100)) : 0;
+
+        document.getElementById('stat-total').textContent = formatINR(total);
+        document.getElementById('stat-count').textContent = `${state.entries.length} entries`;
+        document.getElementById('stat-budget-left').textContent = left >= 0 ? formatINR(left) + ' bacha' : formatINR(Math.abs(left)) + ' upar';
+        document.getElementById('stat-budget-left').className = `text-xl sm:text-2xl font-bold mt-1.5 tabular-nums ${left >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+        document.getElementById('budget-bar').style.width = pct + '%';
+        document.getElementById('stat-budget-sub').textContent = `Budget: ${formatINR(budget)} (${pct}% use)`;
+
+        document.getElementById('stat-labour').textContent = formatINR(labour);
+        document.getElementById('stat-labour-pct').textContent = total > 0 ? `${Math.round((labour / total) * 100)}% kul kharche ka` : '0% kul kharche ka';
+        document.getElementById('stat-material').textContent = formatINR(material);
+        document.getElementById('stat-material-pct').textContent = total > 0 ? `${Math.round((material / total) * 100)}% kul kharche ka` : '0% kul kharche ka';
+
+        // Stages
+        const doneCount = state.stages.filter((s) => s.status === 'done').length;
+        document.getElementById('stage-progress-badge').textContent = `${doneCount}/${state.stages.length} Done`;
+        document.getElementById('stages-strip').innerHTML = state.stages.map((st) => {
+          let cls = 'bg-[#1A1D24] border-[#282D38] text-zinc-400';
+          let dot = 'bg-zinc-600';
+          let label = 'Baaki';
+          if (st.status === 'done') {
+            cls = 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300';
+            dot = 'bg-emerald-400';
+            label = 'Done';
+          } else if (st.status === 'active') {
+            cls = 'bg-teal-500/10 border-teal-500/30 text-teal-300';
+            dot = 'bg-teal-400';
+            label = 'Chal Raha';
+          }
+          return `<button type="button" data-stage-id="${st.id}" class="shrink-0 px-3 py-2 rounded-xl border text-left transition ${cls}">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full ${dot}"></span>
+              <span class="text-xs font-semibold whitespace-nowrap">${escapeHtml(st.name)}</span>
+            </div>
+            <div class="text-[10px] opacity-75 mt-0.5">${label}</div>
+          </button>`;
+        }).join('');
+
+        // Payment Mode breakdown
+        const modes = ['Cash', 'UPI', 'Bank', 'Cheque'];
+        const modeColors = { Cash: 'bg-teal-500', UPI: 'bg-emerald-500', Bank: 'bg-sky-400', Cheque: 'bg-zinc-400' };
+        document.getElementById('payment-mode-breakdown').innerHTML = modes.map((m) => {
+          const sum = state.entries.filter((e) => e.mode === m).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          const mpct = total > 0 ? Math.round((sum / total) * 100) : 0;
+          return `<div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-zinc-300">${m}</span>
+              <span class="font-semibold text-zinc-100 tabular-nums">${formatINR(sum)} <span class="text-zinc-500 font-normal">(${mpct}%)</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-[#1E222B] rounded-full overflow-hidden">
+              <div class="${modeColors[m]} h-full rounded-full" style="width: ${mpct}%"></div>
+            </div>
+          </div>`;
+        }).join('');
+
+        const billCount = state.entries.filter((e) => e.billPhoto).length;
+        document.getElementById('bill-count-badge').textContent = `${billCount} photos`;
+
+        // Recent 5 entries
+        const sorted = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const recentWrap = document.getElementById('recent-entries-list');
+        if (sorted.length === 0) {
+          recentWrap.innerHTML = `<div class="py-8 text-center text-xs text-zinc-500">Abhi koi entry nahi hai. Upar "Nayi Entry" par tap karke shuru karein.</div>`;
+        } else {
+          recentWrap.innerHTML = sorted.slice(0, 5).map(renderEntryRow).join('');
+        }
+
+        renderCategoryChart();
+      }
+
+      function renderCategoryChart() {
+        const canvas = document.getElementById('categoryChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const map = {};
+        state.entries.forEach((e) => {
+          const k = e.category || 'Other';
+          map[k] = (map[k] || 0) + (Number(e.amount) || 0);
+        });
+        const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 7);
+        const labels = sorted.map((x) => x[0]);
+        const values = sorted.map((x) => x[1]);
+
+        if (catChartInstance) {
+          catChartInstance.destroy();
+        }
+        catChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Koi Data Nahi'],
+            datasets: [{
+              label: 'Kharcha (₹)',
+              data: values.length ? values : [0],
+              backgroundColor: '#0D9488',
+              borderRadius: 6,
+              barThickness: 22
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1A1D24',
+                borderColor: '#2E3440',
+                borderWidth: 1,
+                titleColor: '#F3F4F6',
+                bodyColor: '#2DD4BF',
+                callbacks: {
+                  label: (ctx) => ' ' + formatINR(ctx.raw)
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(255,255,255,0.06)' },
+                ticks: {
+                  color: '#9CA3AF',
+                  font: { size: 11 },
+                  callback: (v) => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#D1D5DB', font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      function renderEntryRow(e) {
+        const listObj = e.listId ? state.customLists.find((l) => l.id === e.listId) : null;
+        return `<div class="py-3 px-3.5 flex items-center justify-between gap-3 hover:bg-[#1A1D24]/70 transition cursor-pointer" data-entry-id="${e.id}">
+          <div class="flex items-center gap-3 min-w-0">
+            ${e.billPhoto
+              ? `<button type="button" data-view-bill="${e.id}" class="w-10 h-10 rounded-lg overflow-hidden border border-[#2E3440] shrink-0"><img src="${e.billPhoto}" alt="Bill" class="w-full h-full object-cover" /></button>`
+              : `<div class="w-10 h-10 rounded-lg bg-[#1A1D24] border border-[#282D38] text-zinc-400 flex items-center justify-center shrink-0 text-xs font-bold">${escapeHtml((e.party || 'X').slice(0, 2).toUpperCase())}</div>`
+            }
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-semibold text-zinc-100 truncate">${escapeHtml(e.party)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1E222B] text-zinc-300 font-medium">${escapeHtml(e.category)}</span>
+                ${listObj ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/25 font-medium">${escapeHtml(listObj.name)}</span>` : ''}
+              </div>
+              <div class="text-xs text-zinc-400 mt-0.5 truncate">
+                ${formatDateIN(e.date)} &bull; ${escapeHtml(e.mode)}${e.note ? ' &bull; ' + escapeHtml(e.note) : ''}
+              </div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-zinc-100 tabular-nums">${formatINR(e.amount)}</div>
+            <div class="text-[10px] font-medium ${e.etype === 'Labour' ? 'text-teal-400' : 'text-zinc-500'}">${e.etype === 'Labour' ? 'Labour' : 'Saman'}</div>
+          </div>
+        </div>`;
+      }
+
+      function renderEntriesTab() {
+        const q = (document.getElementById('filter-search').value || '').toLowerCase().trim();
+        const cat = document.getElementById('filter-category').value;
+        const mode = document.getElementById('filter-mode').value;
+        const from = document.getElementById('filter-from').value;
+        const to = document.getElementById('filter-to').value;
+
+        const filtered = state.entries.filter((e) => {
+          if (cat !== 'ALL' && e.category !== cat) return false;
+          if (mode !== 'ALL' && e.mode !== mode) return false;
+          if (from && e.date < from) return false;
+          if (to && e.date > to) return false;
+          if (q) {
+            const hay = `${e.party} ${e.category} ${e.note} ${e.mode}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const fTotal = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        document.getElementById('filtered-total').textContent = formatINR(fTotal);
+
+        const wrap = document.getElementById('all-entries-list');
+        if (filtered.length === 0) {
+          wrap.innerHTML = `<div class="py-10 text-center text-xs text-zinc-500">Koi matching entry nahi mili.</div>`;
+        } else {
+          wrap.innerHTML = filtered.map(renderEntryRow).join('');
+        }
+      }
+
+      function normalizeKey(str) {
+        return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function renderPartiesTab() {
+        const grid = document.getElementById('parties-grid');
+        document.querySelectorAll('.pfilter-btn').forEach((b) => {
+          const active = b.dataset.pfilter === partyFilterMode;
+          b.className = active
+            ? 'pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1E222B] text-teal-400 transition'
+            : 'pfilter-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+        });
+
+        if (partyFilterMode === 'CATEGORY') {
+          const cmap = {};
+          state.entries.forEach((e) => {
+            const c = (e.category || 'Other').trim();
+            if (!cmap[c]) cmap[c] = { name: c, total: 0, count: 0, lastDate: e.date, modes: new Set() };
+            cmap[c].total += Number(e.amount) || 0;
+            cmap[c].count += 1;
+            if (e.date > cmap[c].lastDate) cmap[c].lastDate = e.date;
+            cmap[c].modes.add(e.mode);
+          });
+          const clist = Object.values(cmap).sort((a, b) => b.total - a.total);
+          if (!clist.length) {
+            grid.innerHTML = `<div class="col-span-full card p-8 text-center text-xs text-zinc-500">Abhi koi entry nahi hai.</div>`;
+            return;
+          }
+          grid.innerHTML = clist.map((c) => `
+            <button type="button" data-category-card="${escapeHtml(c.name)}" class="card p-4 text-left hover:border-teal-500/40 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-sm font-bold text-zinc-100">${escapeHtml(c.name)}</div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#1A1D24] text-zinc-300 font-medium">${c.count} baar</span>
+              </div>
+              <div class="text-xl font-bold text-teal-400 mt-2 tabular-nums">${formatINR(c.total)}</div>
+              <div class="text-[11px] text-zinc-500 mt-1.5 flex items-center justify-between">
+                <span>Aakhri: ${formatDateIN(c.lastDate)}</span>
+                <span>${[...c.modes].join(', ')}</span>
+              </div>
+            </button>
+          `).join('');
+          return;
+        }
+
+        const map = {};
+        state.entries.forEach((e) => {
+          if (partyFilterMode !== 'ALL' && e.etype !== partyFilterMode) return;
+          const rawName = (e.party || 'Unknown').trim().replace(/\s+/g, ' ');
+          const key = normalizeKey(rawName);
+          if (!map[key]) {
+            map[key] = { key, name: rawName, total: 0, count: 0, lastDate: e.date, modes: new Set(), categories: new Set(), etype: e.etype };
+          }
+          map[key].total += Number(e.amount) || 0;
+          map[key].count += 1;
+          if (e.date >= map[key].lastDate) {
+            map[key].lastDate = e.date;
+            map[key].name = rawName;
+          }
+          map[key].modes.add(e.mode);
+          if (e.category) map[key].categories.add(e.category);
+        });
+        const list = Object.values(map).sort((a, b) => b.total - a.total);
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full card p-8 text-center text-xs text-zinc-500">Is filter mein abhi koi entry nahi hai.</div>`;
+          return;
+        }
+        grid.innerHTML = list.map((p) => `
+          <button type="button" data-party-card="${escapeHtml(p.key)}" class="card p-4 text-left hover:border-teal-500/40 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-zinc-100 truncate">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-zinc-500 truncate mt-0.5">${[...p.categories].slice(0, 2).join(', ')}</div>
+              </div>
+              <span class="shrink-0 text-[11px] px-2 py-0.5 rounded-full bg-[#1A1D24] text-zinc-300 font-medium">${p.count} baar</span>
+            </div>
+            <div class="text-xl font-bold text-teal-400 mt-2 tabular-nums">${formatINR(p.total)}</div>
+            <div class="text-[11px] text-zinc-500 mt-1.5 flex items-center justify-between">
+              <span>Aakhri: ${formatDateIN(p.lastDate)}</span>
+              <span>${[...p.modes].join(', ')}</span>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('party-type-filter').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pfilter]');
+        if (!btn) return;
+        partyFilterMode = btn.dataset.pfilter;
+        renderPartiesTab();
+      });
+
+      function renderCustomListsTab() {
+        const wrap = document.getElementById('custom-lists-container');
+        if (!state.customLists.length) {
+          wrap.innerHTML = `<div class="col-span-full card p-8 text-center text-xs text-zinc-500">Abhi koi custom list nahi bani hai. "Nayi List Banayein" par tap karein.</div>`;
+          return;
+        }
+        wrap.innerHTML = state.customLists.map((lst) => {
+          const items = state.entries.filter((e) => e.listId === lst.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          const sum = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          return `<div class="card p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-zinc-100">${escapeHtml(lst.name)}</h3>
+                  ${lst.desc ? `<p class="text-xs text-zinc-400">${escapeHtml(lst.desc)}</p>` : ''}
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-bold text-teal-400 tabular-nums">${formatINR(sum)}</div>
+                  <div class="text-[10px] text-zinc-500">${items.length} items</div>
+                </div>
+              </div>
+              <div class="mt-3 divide-y divide-[#1E222B] max-h-48 overflow-y-auto">
+                ${items.length
+                  ? items.map((it) => `<div class="py-1.5 flex items-center justify-between text-xs cursor-pointer hover:bg-[#1A1D24] px-1.5 rounded" data-entry-id="${it.id}">
+                      <div class="truncate pr-2"><span class="font-medium text-zinc-200">${escapeHtml(it.party)}</span> <span class="text-zinc-500">&bull; ${formatDateIN(it.date)}</span></div>
+                      <span class="font-semibold text-zinc-100 tabular-nums shrink-0">${formatINR(it.amount)}</span>
+                    </div>`).join('')
+                  : '<div class="py-4 text-center text-xs text-zinc-500">Is list mein abhi koi entry nahi hai</div>'
+                }
+              </div>
+            </div>
+            <div class="pt-2 border-t border-[#1E222B] flex items-center justify-between">
+              <button type="button" data-delete-list="${lst.id}" class="text-[11px] font-medium text-red-400 hover:underline">List Hatayein</button>
+              <button type="button" data-add-to-list="${lst.id}" class="px-3 py-1.5 rounded-lg bg-teal-500/10 text-teal-300 border border-teal-500/25 text-xs font-semibold hover:bg-teal-500/20">+ Is List mein Entry Daalein</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderCategoriesPills() {
+        document.getElementById('categories-pill-list').innerHTML = state.categories.map((c) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#1A1D24] text-zinc-300 border border-[#282D38]">
+            ${escapeHtml(c)}
+          </span>
+        `).join('');
+      }
+
+      // --- Entry Modal Logic ---
+      function openEntryModal(entry = null, prefillListId = '') {
+        document.getElementById('party-detail-modal').classList.add('hidden');
+        const modal = document.getElementById('entry-modal');
+        document.getElementById('entry-modal-title').textContent = entry ? 'Entry Sudharein' : 'Nayi Entry Likhein';
+        document.getElementById('entry-id').value = entry ? entry.id : '';
+        document.getElementById('entry-date').value = entry ? entry.date : new Date().toISOString().slice(0, 10);
+        document.getElementById('entry-amount').value = entry ? entry.amount : '';
+        document.getElementById('entry-party').value = entry ? entry.party : '';
+        document.getElementById('entry-category').value = entry ? entry.category : state.categories[0];
+        document.getElementById('entry-custom-list').value = entry ? (entry.listId || '') : (prefillListId || '');
+        document.getElementById('entry-note').value = entry ? (entry.note || '') : '';
+
+        setEntryType(entry ? entry.etype : 'Material');
+        setPaymentMode(entry ? entry.mode : 'Cash');
+
+        pendingBillPhoto = entry ? (entry.billPhoto || '') : '';
+        updateBillPreview();
+
+        document.getElementById('btn-delete-entry').classList.toggle('hidden', !entry);
+
+        const topParties = [...new Set(state.entries.map((e) => e.party).filter(Boolean))].slice(0, 6);
+        document.getElementById('quick-party-chips').innerHTML = topParties.map((p) =>
+          `<button type="button" data-chip-party="${escapeHtml(p)}" class="shrink-0 px-2 py-0.5 rounded-full bg-[#1A1D24] border border-[#282D38] text-zinc-300 text-[11px] hover:border-teal-500/40 hover:text-teal-300">${escapeHtml(p)}</button>`
+        ).join('');
+
+        modal.classList.remove('hidden');
+      }
+
+      function setEntryType(t) {
+        currentEntryType = t;
+        document.querySelectorAll('.etype-btn').forEach((b) => {
+          const active = b.dataset.etype === t;
+          b.className = active
+            ? 'etype-btn py-1.5 rounded-lg text-xs font-semibold bg-[#282D38] text-teal-400 transition'
+            : 'etype-btn py-1.5 rounded-lg text-xs font-semibold text-zinc-400 transition';
+        });
+      }
+
+      function setPaymentMode(m) {
+        currentEntryMode = m;
+        document.querySelectorAll('.pmode-btn').forEach((b) => {
+          const active = b.dataset.pmode === m;
+          b.className = active
+            ? 'pmode-btn py-2 rounded-xl border border-teal-500 bg-teal-500/15 text-teal-300 text-xs font-semibold transition'
+            : 'pmode-btn py-2 rounded-xl border border-[#282D38] bg-[#1A1D24] text-zinc-400 text-xs font-semibold transition';
+        });
+      }
+
+      function updateBillPreview() {
+        const wrap = document.getElementById('entry-bill-preview-wrap');
+        const img = document.getElementById('entry-bill-preview');
+        const lbl = document.getElementById('bill-upload-label');
+        if (pendingBillPhoto) {
+          img.src = pendingBillPhoto;
+          wrap.classList.remove('hidden');
+          lbl.textContent = 'Photo Badlein';
+        } else {
+          img.src = '';
+          wrap.classList.add('hidden');
+          lbl.textContent = 'Photo Kheechein / Chunein';
+        }
+      }
+
+      document.getElementById('entry-bill-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 680;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            pendingBillPhoto = c.toDataURL('image/jpeg', 0.68);
+            updateBillPreview();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-remove-bill-photo').addEventListener('click', () => {
+        pendingBillPhoto = '';
+        updateBillPreview();
+      });
+
+      document.querySelectorAll('.etype-btn').forEach((b) => b.addEventListener('click', () => setEntryType(b.dataset.etype)));
+      document.querySelectorAll('.pmode-btn').forEach((b) => b.addEventListener('click', () => setPaymentMode(b.dataset.pmode)));
+
+      document.getElementById('quick-party-chips').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-chip-party]');
+        if (chip) document.getElementById('entry-party').value = chip.dataset.chipParty;
+      });
+
+      document.getElementById('entry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('entry-amount').value);
+        const party = document.getElementById('entry-party').value.trim();
+        if (!(amt > 0) || !party) {
+          showToast('Sahi rakam aur naam daalein');
+          return;
+        }
+        const id = document.getElementById('entry-id').value;
+        const payload = {
+          id: id || 'e_' + Date.now(),
+          date: document.getElementById('entry-date').value,
+          amount: amt,
+          party,
+          category: document.getElementById('entry-category').value,
+          etype: currentEntryType,
+          mode: currentEntryMode,
+          listId: document.getElementById('entry-custom-list').value,
+          note: document.getElementById('entry-note').value.trim(),
+          billPhoto: pendingBillPhoto
+        };
+        if (id) {
+          const idx = state.entries.findIndex((x) => x.id === id);
+          if (idx > -1) state.entries[idx] = payload;
+        } else {
+          state.entries.push(payload);
+        }
+        if (saveState()) {
+          document.getElementById('entry-modal').classList.add('hidden');
+          showToast(id ? 'Entry update ho gayi' : 'Nayi entry save ho gayi');
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-delete-entry').addEventListener('click', () => {
+        const id = document.getElementById('entry-id').value;
+        if (!id) return;
+        state.entries = state.entries.filter((x) => x.id !== id);
+        saveState();
+        document.getElementById('entry-modal').classList.add('hidden');
+        showToast('Entry delete ho gayi');
+        renderAll();
+      });
+
+      document.getElementById('btn-quick-add-top').addEventListener('click', () => openEntryModal(null));
+      document.getElementById('btn-close-entry-modal').addEventListener('click', () => document.getElementById('entry-modal').classList.add('hidden'));
+
+      // --- Modal Backdrop & Escape Close ---
+      document.querySelectorAll('.modal-backdrop').forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) m.classList.add('hidden');
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+        }
+      });
+
+      // --- Delegated Clicks ---
+      document.body.addEventListener('click', (e) => {
+        const billBtn = e.target.closest('[data-view-bill]');
+        if (billBtn) {
+          e.stopPropagation();
+          const entry = state.entries.find((x) => x.id === billBtn.dataset.viewBill);
+          if (entry && entry.billPhoto) {
+            document.getElementById('lightbox-img').src = entry.billPhoto;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+          }
+          return;
+        }
+
+        const entryRow = e.target.closest('[data-entry-id]');
+        if (entryRow) {
+          const entry = state.entries.find((x) => x.id === entryRow.dataset.entryId);
+          if (entry) openEntryModal(entry);
+          return;
+        }
+
+        const stageBtn = e.target.closest('[data-stage-id]');
+        if (stageBtn) {
+          const st = state.stages.find((s) => s.id === stageBtn.dataset.stageId);
+          if (st) {
+            const order = ['pending', 'active', 'done'];
+            st.status = order[(order.indexOf(st.status) + 1) % 3];
+            saveState();
+            renderOverview();
+          }
+          return;
+        }
+
+        const partyCard = e.target.closest('[data-party-card]');
+        if (partyCard) {
+          const key = partyCard.dataset.partyCard;
+          const items = state.entries
+            .filter((x) => normalizeKey(x.party) === key && (partyFilterMode === 'ALL' || partyFilterMode === 'CATEGORY' || x.etype === partyFilterMode))
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const displayName = items.length ? items[0].party.trim() : key;
+          activePartyModalTarget = {
+            mode: 'party',
+            name: displayName,
+            category: items.length ? items[0].category : state.categories[0],
+            etype: items.length ? items[0].etype : 'Material'
+          };
+          document.getElementById('party-modal-name').textContent = displayName;
+          document.getElementById('party-modal-sub').textContent = `Kul: ${formatINR(total)} • ${items.length} baar diye gye`;
+          document.getElementById('party-modal-entries').innerHTML = items.map(renderEntryRow).join('');
+          document.getElementById('party-detail-modal').classList.remove('hidden');
+          return;
+        }
+
+        const catCard = e.target.closest('[data-category-card]');
+        if (catCard) {
+          const catName = catCard.dataset.categoryCard;
+          const items = state.entries
+            .filter((x) => (x.category || 'Other').trim() === catName)
+            .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          activePartyModalTarget = {
+            mode: 'category',
+            name: '',
+            category: catName,
+            etype: items.length ? items[0].etype : 'Material'
+          };
+          document.getElementById('party-modal-name').textContent = catName;
+          document.getElementById('party-modal-sub').textContent = `Kul: ${formatINR(total)} • ${items.length} entries`;
+          document.getElementById('party-modal-entries').innerHTML = items.map(renderEntryRow).join('');
+          document.getElementById('party-detail-modal').classList.remove('hidden');
+          return;
+        }
+
+        const addToListBtn = e.target.closest('[data-add-to-list]');
+        if (addToListBtn) {
+          openEntryModal(null, addToListBtn.dataset.addToList);
+          return;
+        }
+
+        const delListBtn = e.target.closest('[data-delete-list]');
+        if (delListBtn) {
+          const lid = delListBtn.dataset.deleteList;
+          state.customLists = state.customLists.filter((l) => l.id !== lid);
+          state.entries.forEach((x) => { if (x.listId === lid) x.listId = ''; });
+          saveState();
+          showToast('List hata di gayi');
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-close-party-modal').addEventListener('click', () => document.getElementById('party-detail-modal').classList.add('hidden'));
+      document.getElementById('btn-party-quick-add').addEventListener('click', () => {
+        openEntryModal(null);
+        if (activePartyModalTarget.name) {
+          document.getElementById('entry-party').value = activePartyModalTarget.name;
+        }
+        if (activePartyModalTarget.category) {
+          document.getElementById('entry-category').value = activePartyModalTarget.category;
+        }
+        setEntryType(activePartyModalTarget.etype || 'Material');
+      });
+      document.getElementById('btn-close-lightbox').addEventListener('click', () => document.getElementById('lightbox-modal').classList.add('hidden'));
+
+      // --- Custom List Modal ---
+      document.getElementById('btn-new-custom-list').addEventListener('click', () => {
+        document.getElementById('custom-list-name').value = '';
+        document.getElementById('custom-list-desc').value = '';
+        document.getElementById('custom-list-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-list-modal').addEventListener('click', () => document.getElementById('custom-list-modal').classList.add('hidden'));
+      document.getElementById('custom-list-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('custom-list-name').value.trim();
+        if (!name) return;
+        state.customLists.push({
+          id: 'list_' + Date.now(),
+          name,
+          desc: document.getElementById('custom-list-desc').value.trim(),
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        document.getElementById('custom-list-modal').classList.add('hidden');
+        showToast('Nayi list ban gayi');
+        renderAll();
+      });
+
+      // --- Filters ---
+      ['filter-search', 'filter-category', 'filter-mode', 'filter-from', 'filter-to'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderEntriesTab);
+      });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-category').value = 'ALL';
+        document.getElementById('filter-mode').value = 'ALL';
+        document.getElementById('filter-from').value = '';
+        document.getElementById('filter-to').value = '';
+        renderEntriesTab();
+      });
+
+      // --- Simple Input Modal Helper ---
+      function openInputModal(title, desc, initialValue, type, cb) {
+        document.getElementById('input-modal-title').textContent = title;
+        document.getElementById('input-modal-desc').textContent = desc;
+        const field = document.getElementById('input-modal-field');
+        field.type = type || 'text';
+        field.value = initialValue || '';
+        inputModalCallback = cb;
+        document.getElementById('input-modal').classList.remove('hidden');
+        setTimeout(() => field.focus(), 50);
+      }
+      document.getElementById('btn-close-input-modal').addEventListener('click', () => document.getElementById('input-modal').classList.add('hidden'));
+      document.getElementById('input-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('input-modal-field').value.trim();
+        document.getElementById('input-modal').classList.add('hidden');
+        if (inputModalCallback) inputModalCallback(val);
+      });
+
+      document.getElementById('btn-edit-budget').addEventListener('click', () => {
+        openInputModal('Total Budget Set Karein', 'Apne ghar ka kul budget (₹) likhein:', state.budget, 'number', (val) => {
+          const n = Number(val);
+          if (n > 0) {
+            state.budget = n;
+            saveState();
+            renderAll();
+            showToast('Budget update ho gaya');
+          }
+        });
+      });
+
+      document.getElementById('btn-edit-project-name').addEventListener('click', () => {
+        openInputModal('Site / App ka Naam', 'Apne project ka naam likhein:', state.projectName, 'text', (val) => {
+          if (val) {
+            state.projectName = val;
+            saveState();
+            renderAll();
+            showToast('Naam save ho gaya');
+          }
+        });
+      });
+
+      function addCustomCategoryFlow() {
+        openInputModal('Naya Kaam / Head Jodein', 'Jaise: Borewell, Lift, Gate Grill, Marble Polish', '', 'text', (val) => {
+          if (!val) return;
+          const exists = state.categories.some((c) => c.toLowerCase() === val.toLowerCase());
+          if (!exists) {
+            state.categories.unshift(val);
+            saveState();
+            renderAll();
+            document.getElementById('entry-category').value = val;
+            showToast('Naya head jud gaya');
+          } else {
+            showToast('Ye head pehle se maujood hai');
+          }
+        });
+      }
+      document.getElementById('btn-add-category').addEventListener('click', addCustomCategoryFlow);
+      document.getElementById('btn-inline-add-cat').addEventListener('click', addCustomCategoryFlow);
+
+      document.getElementById('btn-set-pin').addEventListener('click', () => {
+        openInputModal('4-Digit PIN Set Karein', '4 numbers ka PIN daalein (e.g. 4829):', '', 'password', (val) => {
+          if (/^\d{4}$/.test(val)) {
+            state.pinHash = hashPinSync(val);
+            saveState();
+            renderAll();
+            showToast('PIN lock chalu ho gaya');
+          } else {
+            showToast('Kripya sirf 4 digits ka number daalein');
+          }
+        });
+      });
+
+      document.getElementById('btn-remove-pin').addEventListener('click', () => {
+        openInputModal('PIN Hatayein', 'Confirm karne ke liye apna current 4-digit PIN daalein:', '', 'password', (val) => {
+          if (hashPinSync(val) === state.pinHash) {
+            state.pinHash = '';
+            saveState();
+            renderAll();
+            showToast('PIN lock hata diya gaya');
+          } else {
+            showToast('Galat PIN — lock nahi hataya gaya');
+          }
+        });
+      });
+
+      document.getElementById('btn-clear-sample').addEventListener('click', () => {
+        state.isSample = false;
+        state.entries = [];
+        state.customLists = [];
+        saveState();
+        renderAll();
+        showToast('Sample data clear ho gaya — ab apni entries daalein');
+      });
+
+      // --- Export & Share ---
+      document.getElementById('btn-share-whatsapp').addEventListener('click', () => {
+        const total = state.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const recent = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 10);
+        let text = `*${state.projectName} — Hisab*\nKul Kharcha: ${formatINR(total)}\nEntries: ${state.entries.length}\n\n*Haal ki Entries:*\n`;
+        recent.forEach((e) => {
+          text += `• ${formatDateIN(e.date)} | ${e.party} (${e.category}) — ${formatINR(e.amount)} [${e.mode}]\n`;
+        });
+        if (navigator.share) {
+          navigator.share({ title: `${state.projectName} Hisab`, text }).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Summary copy ho gayi — ab WhatsApp par paste karein'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const header = ['Date', 'Party / Item', 'Category', 'Type', 'Payment Mode', 'Amount (INR)', 'Note'];
+        const rows = state.entries.map((e) => [
+          e.date,
+          safeCsvCell(e.party),
+          safeCsvCell(e.category),
+          e.etype,
+          e.mode,
+          Number(e.amount) || 0,
+          safeCsvCell(e.note)
+        ].join(','));
+        const csv = [header.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Sam_House_Construction_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        showToast('Excel/CSV file download ho gayi');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Sam_House_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('Full backup download ho gaya');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.entries)) {
+              state = parsed;
+              saveState();
+              renderAll();
+              showToast('Backup restore ho gaya!');
+            } else {
+              showToast('Galat backup file');
+            }
+          } catch (err) {
+            showToast('File padhne mein error aaya');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // --- Cinematic SAM Intro Controller ---
+      function playSamIntro() {
+        const overlay = document.getElementById('sam-intro-overlay');
+        const inner = document.getElementById('sam-intro-inner');
+        if (!overlay || !inner) return;
+        overlay.classList.remove('hidden', 'opacity-0');
+        // Restart CSS animations cleanly
+        const clone = inner.cloneNode(true);
+        inner.parentNode.replaceChild(clone, inner);
+        clearTimeout(overlay._t1);
+        clearTimeout(overlay._t2);
+        overlay._t1 = setTimeout(() => {
+          overlay.classList.add('opacity-0');
+        }, 1450);
+        overlay._t2 = setTimeout(() => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('opacity-0');
+        }, 1950);
+      }
+
+      document.getElementById('btn-test-intro-top').addEventListener('click', playSamIntro);
+      document.getElementById('btn-test-intro-safe').addEventListener('click', playSamIntro);
+
+      // --- Init ---
+      initPinScreen();
+      switchTab('overview');
+      if (!state.pinHash) {
+        playSamIntro();
+      }
+    })();
+  </script>
+</body>
+</html>
